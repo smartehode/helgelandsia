@@ -26,6 +26,13 @@ interface Props {
   variant: WidgetVariant
 }
 
+// Tidsstempel avrundet ned til nærmeste 5 min — nettleseren henter nytt bilde
+// når 5-minuttersvinduet skifter, men kan gjenbruke bildet innenfor vinduet.
+const BUST_WINDOW_MS = 5 * 60 * 1000
+function bustTs(): number {
+  return Math.floor(Date.now() / BUST_WINDOW_MS) * BUST_WINDOW_MS
+}
+
 function addCacheBuster(url: string, ts: number): string {
   try {
     const u = new URL(url)
@@ -179,7 +186,7 @@ export function WebcamWeatherClient({ title, locations, variant }: Props) {
 
   // Initialize ts client-side only — avoids hydration mismatch (server would get a different Date.now())
   useEffect(() => {
-    setTs(Date.now())
+    setTs(bustTs())
   }, [])
 
   // Diagnostic: log all camera URLs for current location so dead feeds are visible in DevTools
@@ -203,7 +210,7 @@ export function WebcamWeatherClient({ title, locations, variant }: Props) {
     const timer = setInterval(() => {
       if (isHovered.current || isPaused.current || isLightboxOpen.current) return
       setCamIdx(prev => (prev + 1) % locations[locIdx].cameras.length)
-      setTs(Date.now())
+      setTs(bustTs())
       setImgError(false)
     }, 10_000)
     return () => clearInterval(timer)
@@ -240,26 +247,26 @@ export function WebcamWeatherClient({ title, locations, variant }: Props) {
   const handleLocChange = (idx: number) => {
     setLocIdx(idx)
     setCamIdx(0)
-    setTs(Date.now())
+    setTs(bustTs())
     setImgError(false)
     setWeather(null)
   }
 
   const handlePrev = () => {
     setCamIdx(prev => (prev - 1 + camCount) % camCount)
-    setTs(Date.now())
+    setTs(bustTs())
     setImgError(false)
   }
 
   const handleNext = () => {
     setCamIdx(prev => (prev + 1) % camCount)
-    setTs(Date.now())
+    setTs(bustTs())
     setImgError(false)
   }
 
   const handleJumpTo = (idx: number) => {
     setCamIdx(idx)
-    setTs(Date.now())
+    setTs(bustTs())
     setImgError(false)
   }
 
@@ -274,7 +281,7 @@ export function WebcamWeatherClient({ title, locations, variant }: Props) {
     imgButtonRef.current?.focus()
   }
 
-  const bustedUrl = ts === 0 ? currentCam.url : addCacheBuster(currentCam.url, ts)
+  const bustedUrl = addCacheBuster(currentCam.url, ts)
   const isKompakt = variant === 'kompakt'
   const wi = weather ? weatherInfo(weather.code) : null
 
@@ -292,7 +299,7 @@ export function WebcamWeatherClient({ title, locations, variant }: Props) {
           <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-fog/50">
             Kameraet er ikke tilgjengelig akkurat nå
           </div>
-        ) : (
+        ) : ts !== 0 ? (
           /* Clickable image button — covers the full frame */
           <button
             ref={imgButtonRef}
@@ -314,7 +321,7 @@ export function WebcamWeatherClient({ title, locations, variant }: Props) {
               className="h-full w-full object-cover"
             />
           </button>
-        )}
+        ) : null}
 
         {/* Position indicator — upper right pill, above the button */}
         <div className="pointer-events-none absolute right-2 top-2 z-10 rounded-full bg-black/40 px-2 py-0.5 text-xs tabular-nums text-white backdrop-blur-sm">
