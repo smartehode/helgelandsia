@@ -15,11 +15,11 @@ export const DEFAULT_LOCATIONS: Location[] = [
     lat: 65.4719,
     lng: 12.2099,
     cameras: [
-      { url: 'https://weathercam.herokuapp.com/branded/1',                           title: 'Brønnøysund havn',   source: 'Brønnøysunds Avis' },
+      { url: 'https://kamera.atlas.vegvesen.no/api/images/1800533_1',                title: 'FV17 Våg',           source: 'Statens vegvesen' },
       { url: 'https://webcam.havbrukssenter.no/Bilder/Torghatten_Aqua.jpg',           title: 'Toft',               source: 'Norsk Havbrukssenter' },
-      { url: 'https://weathercam.herokuapp.com/branded/2',                           title: 'FV17 Horn',          source: 'Brønnøysunds Avis' },
+      { url: 'https://kamera.atlas.vegvesen.no/api/images/3001063_1',                title: 'FV17 Horn ferjekai',  source: 'Statens vegvesen' },
       { url: 'https://www.velfjordferie.no/webkamera/kamera_vf.php',                  title: 'Hommelstø',          source: 'Velfjordferie' },
-      { url: 'https://weathercam.herokuapp.com/branded/4',                           title: 'FV17 Vennesund',     source: 'Brønnøysunds Avis' },
+      { url: 'https://kamera.atlas.vegvesen.no/api/images/3001115_1',                title: 'FV17 Vennesund ferjekai', source: 'Statens vegvesen' },
     ],
   },
   {

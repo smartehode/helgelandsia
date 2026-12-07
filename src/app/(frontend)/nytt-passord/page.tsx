@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import NyttPassordClient from './NyttPassordClient'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Glemt passord · Helgelandsia',
 }
