@@ -191,8 +191,9 @@ export async function EksterneArtiklerWidget({
     const key = a.link.replace(/\/$/, '')
     if (!seen.has(key)) { seen.add(key); articles.push(a) }
   }
+  const visibleArticles = articles.slice(0, count)
 
-  if (!articles.length) return null
+  if (!visibleArticles.length) return null
 
   const fmtDate = (d: string | null) => {
     if (!d) return null
@@ -210,7 +211,7 @@ export async function EksterneArtiklerWidget({
           </a>
         </div>
         <ul className="divide-y divide-ink/5">
-          {articles.map((a, i) => {
+          {visibleArticles.map((a, i) => {
             const dato = fmtDate(a.date)
             return (
               <li key={i}>
@@ -243,8 +244,8 @@ export async function EksterneArtiklerWidget({
           midtinorge.no ↗
         </a>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {articles.map((a, i) => {
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {visibleArticles.map((a, i) => {
           const dato = fmtDate(a.date)
           return (
             <a key={i} href={a.link} target="_blank" rel="noopener noreferrer"
